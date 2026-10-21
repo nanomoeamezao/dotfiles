@@ -1,0 +1,95 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "use_smartcase_search": true,
+  "search": {
+    "include_ignored": true
+  },
+  "preview_tabs": {
+    "enabled": false,
+    "enable_keep_preview_on_code_navigation": false,
+    "enable_preview_from_file_finder": true,
+    "enable_preview_multibuffer_from_code_navigation": true
+  },
+  "outline_panel": {
+    "button": false
+  },
+  "terminal": {
+    "button": false
+  },
+  "git_panel": {
+    "collapse_untracked_diff": true
+  },
+  "collaboration_panel": {
+    "button": false
+  },
+  "show_signature_help_after_edits": true,
+  "buffer_font_family": "FiraCode Nerd Font Mono",
+  "disable_ai": false,
+  "code_lens": "on",
+  "inlay_hints": {
+    "show_parameter_hints": false,
+    "show_type_hints": false,
+    "enabled": true
+  },
+  "vim": {
+    "use_smartcase_find": true,
+    "toggle_relative_line_numbers": true
+  },
+  "toolbar": {
+    "code_actions": true
+  },
+  "minimap": {
+    "show": "never"
+  },
+  "auto_signature_help": false,
+  "diff_view_style": "unified",
+  "which_key": {
+    "enabled": true
+  },
+  "document_symbols": "on",
+  "semantic_tokens": "combined",
+  "formatter": "language_server",
+  "lsp": {
+    "gopls": {
+      "settings": {
+        "gofumpt": true,
+        "semanticTokens": true,
+        "completeUnimported": true,
+        "directoryFilters": [
+          "-gen",
+          "-docs",
+          "-dist",
+          "-cache",
+          "-tmpbd",
+          "-output",
+          "-tmp",
+        ],
+      },
+    },
+  },
+  "languages": {
+    "Go": {
+      "inlay_hints": {
+        "enabled": true,
+      },
+    },
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+  },
+  "session": {
+    "trust_all_worktrees": true,
+  },
+  "vim_mode": true,
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": "One Dark",
+}
