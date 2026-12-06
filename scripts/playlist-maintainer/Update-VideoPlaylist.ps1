@@ -18,7 +18,10 @@ param(
     [string] $SortOrder = 'Ascending',
 
     [Parameter()]
-    [switch] $NoRecurse
+    [switch] $NoRecurse,
+
+    [Parameter()]
+    [string] $IncludeFile
 )
 
 Set-StrictMode -Version 3.0
@@ -40,6 +43,9 @@ if ([string]::IsNullOrWhiteSpace($DirectoriesFile)) {
 }
 if ([string]::IsNullOrWhiteSpace($ExcludeFile)) {
     $ExcludeFile = Join-Path $scriptDirectory 'playlist-exclude.txt'
+}
+if ([string]::IsNullOrWhiteSpace($IncludeFile)) {
+    $IncludeFile = Join-Path $scriptDirectory 'playlist-include.txt'
 }
 if ([string]::IsNullOrWhiteSpace($OutputFile)) {
     $OutputFile = Join-Path $scriptDirectory 'videos.m3u'
@@ -104,12 +110,10 @@ function Get-ConfiguredPath {
 
 $DirectoriesFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($DirectoriesFile)
 $ExcludeFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ExcludeFile)
+$IncludeFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($IncludeFile)
 $OutputFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputFile)
 
 $sourceDirectories = @(Get-ConfiguredPath -ListFile $DirectoriesFile)
-if ($sourceDirectories.Count -eq 0) {
-    throw "No source directories are listed in: $DirectoriesFile"
-}
 
 $excludedPaths = [Collections.Generic.HashSet[string]]::new(
     [StringComparer]::OrdinalIgnoreCase
@@ -123,6 +127,20 @@ $seenPaths = [Collections.Generic.HashSet[string]]::new(
 )
 $videos = [Collections.Generic.List[IO.FileInfo]]::new()
 $missingDirectoryCount = 0
+
+foreach ($path in (Get-ConfiguredPath -ListFile $IncludeFile -Optional)) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        Write-Warning "Included video is missing or is not a file; skipping: $path"
+        continue
+    }
+    if ($seenPaths.Add($path)) {
+        $videos.Add((Get-Item -LiteralPath $path -Force))
+    }
+}
+
+if ($sourceDirectories.Count -eq 0 -and $videos.Count -eq 0) {
+    throw "No source directories in $DirectoriesFile or existing videos in $IncludeFile."
+}
 
 foreach ($directory in $sourceDirectories) {
     if (-not (Test-Path -LiteralPath $directory -PathType Container)) {

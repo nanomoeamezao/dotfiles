@@ -38,7 +38,7 @@ disabled = true
 disabled = true
 
 [directory]
-read_only = " "
+read_only = " \U000F033E"
 
 [docker_context]
 symbol = " "
