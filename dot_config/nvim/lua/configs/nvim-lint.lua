@@ -1,28 +1,28 @@
-local glci = require("lint").linters.golangcilint
-glci.cmd = vim.fn.getenv "GOPATH" .. "/scanner/.tool/custom-gcl"
-glci.args = {
-  "run",
-  "--output.json.path=stdout",
-  -- Overwrite values possibly set in .golangci.yml
-  "--output.text.path=",
-  "--output.tab.path=",
-  "--output.html.path=",
-  "--output.checkstyle.path=",
-  "--output.code-climate.path=",
-  "--output.junit-xml.path=",
-  "--output.teamcity.path=",
-  "--output.sarif.path=",
-  "--issues-exit-code=0",
-  "--show-stats=false",
-  -- Get absolute path of the linted file
-  "--path-mode=abs",
-  "--tests=false",
-  "--fix=false",
-  "--disable=nilaway",
-  function()
-    return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":h")
-  end,
-}
+--local glci = require("lint").linters.golangcilint
+--glci.cmd = vim.fn.getenv "GOPATH" .. "/scanner/.tool/custom-gcl"
+--glci.args = {
+--"run",
+--"--output.json.path=stdout",
+---- Overwrite values possibly set in .golangci.yml
+--"--output.text.path=",
+--"--output.tab.path=",
+--"--output.html.path=",
+--"--output.checkstyle.path=",
+--"--output.code-climate.path=",
+--"--output.junit-xml.path=",
+--"--output.teamcity.path=",
+--"--output.sarif.path=",
+--"--issues-exit-code=0",
+--"--show-stats=false",
+---- Get absolute path of the linted file
+--"--path-mode=abs",
+--"--tests=false",
+--"--fix=false",
+--"--disable=nilaway",
+--function()
+--return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":h")
+--end,
+--}
 local sqlfluff = require("lint").linters.sqlfluff
 sqlfluff.args = {
   "lint",
@@ -36,7 +36,7 @@ require("lint").linters_by_ft = {
   css = { "stylelint" },
   yaml = { "yamllint" },
   lua = { "selene" },
-  go = { "golangcilint" },
+  -- go = { "golangcilint" },
   sql = { "sqruff" },
 }
 vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {

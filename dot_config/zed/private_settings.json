@@ -7,6 +7,25 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "agent_servers": {
+    "codex-acp": {
+      "default_config_options": {
+        "model": "gpt-6.1-sol"
+      },
+      "favorite_config_option_values": {
+        "model": [
+          "gpt-6.1-sol",
+          "gpt-6-astra"
+        ]
+      },
+      "type": "registry"
+    }
+  },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
   "use_smartcase_search": true,
   "search": {
     "include_ignored": true
@@ -91,5 +110,9 @@
   "vim_mode": true,
   "ui_font_size": 16,
   "buffer_font_size": 15,
-  "theme": "One Dark",
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "One Dark"
+  },
 }

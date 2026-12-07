@@ -15,10 +15,10 @@ AUTO_NOTIFY_IGNORE+=("mpv" "mpv_url")
 
 export NNN_COLORS="#02030405"
 export NNN_FCOLORS='c1e20b02006005f7c6d6abc4'
-export NNN_OPTS='dHUeQaoru'
+export NNN_OPTS='dHUeQaou'
 export NNN_PLUG='d:diffs;p:preview-tui;m:mtpmount;o:open;O:open_with;t:treeview;l:bat'
 export NNN_ICONLOOKUP=1
 export NNN_OPENER=rifle
 export NNN_ARCHIVE="\\.(7z|a|ace|alz|arc|arj|bz|bz2|cab|cpio|deb|gz|jar|lha|lz|lzh|lzma|lzo|rar|rpm|rz|t7z|tar|tbz|tbz2|tgz|tlz|txz|tZ|tzo|war|xpi|xz|Z|zip)$"
 export NNN_TERMINAL='foot'
-export XDG_CONFIG_HOME='/home/neozumm/.config'
+export XDG_CONFIG_HOME="$HOME/.config"

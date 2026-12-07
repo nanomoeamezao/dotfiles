@@ -120,5 +120,11 @@
     "bindings": {
       "space f w": "text_finder::Toggle"
     }
+  },
+  {
+    "context": "vim_mode == normal",
+    "bindings": {
+      "ctrl-b": "workspace::ToggleLeftDock"
+    }
   }
 ]

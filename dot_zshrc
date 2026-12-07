@@ -22,6 +22,9 @@ unsetopt flowcontrol
 setopt complete_in_word
 
 # completion
+ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+mkdir -p "$ZSH_CACHE_DIR/completions"
+fpath=("$ZSH_CACHE_DIR/completions" $fpath)
 fpath=(/usr/share/zsh/site-functions/ $fpath)
 fpath=(~/.zsh $fpath)
 CASE_SENSITIVE="false"
