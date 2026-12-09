@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Update installed third-party Codex skills and configured Git marketplaces."""
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from urllib.request import urlopen
+
+
+CODEX = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+SHARED = Path.home() / ".agents" / "skills"
+SKILLS = ["npx", "--yes", "skills@latest"]
+CAVEMAN = "JuliusBrussee/caveman"
+SAMBER = "samber/cc-skills-golang"
+GOPILOT = "gonzaloserrano/gopilot"
+SUPERPOWERS = "obra/superpowers"
+
+
+def command(*args, capture=False, **kwargs):
+    return subprocess.run(args, cwd=Path.home(), check=True, text=True,
+                          stdout=subprocess.PIPE if capture else None, **kwargs).stdout
+
+
+def add_skills(source, names):
+    command(*SKILLS, "add", source, "--global", "--agent", "codex", "--yes", "--skill", *names)
+
+
+def stable_tag(repo):
+    with urlopen(f"https://api.github.com/repos/{repo}/releases/latest", timeout=20) as response:
+        release = json.load(response)
+    tag = release["tag_name"]
+    if release["draft"] or release["prerelease"] or not re.fullmatch(r"v?\d+\.\d+\.\d+", tag):
+        raise ValueError(f"Unexpected stable release tag for {repo}")
+    return tag
+
+
+def update_caveman(names):
+    tag = stable_tag(CAVEMAN)
+    if (CODEX / ".caveman-codex-hooks-ownership.json").is_file():
+        npm_major = int(command("npx", "--version", capture=True).split(".")[0])
+        flags = ["--allow-git=root"] if npm_major >= 12 else []
+        command("npx", "--yes", *flags, f"github:{CAVEMAN}#{tag}", "--", "--only", "codex",
+                "--non-interactive", env={**os.environ, "CAVEMAN_REF": tag})
+    else:
+        add_skills(f"{CAVEMAN}#{tag}", names)
+
+
+def adopt_gopilot():
+    original = CODEX / "skills/gopilot"
+    backup = CODEX / "backups/gopilot-before-skills-cli"
+    target = SHARED / "gopilot"
+    if backup.exists() or target.is_symlink():
+        raise ValueError("Existing Gopilot backup or linked install requires manual reconciliation")
+    add_skills(GOPILOT, ["gopilot"])
+    if not (target / "SKILL.md").is_file():
+        raise ValueError("The skills CLI did not install Gopilot in the shared skills directory")
+    backup.parent.mkdir(exist_ok=True)
+    original.rename(backup)
+    try:
+        original.symlink_to(target, target_is_directory=True)
+    except OSError:
+        backup.rename(original)
+        raise
+    print(f"Original Gopilot files saved in {backup}")
+
+
+def update_gsd():
+    core = CODEX / "gsd-core"
+    latest = command("node", core / "bin/check-latest-version.cjs", capture=True).strip()
+    if latest == (core / "VERSION").read_text().strip():
+        print(f"GSD {latest} is current")
+        return
+    cli = ["node", core / "bin/gsd-tools.cjs"]
+    custom = json.loads(command(*cli, "detect-custom-files", "--config-dir", CODEX, capture=True))
+    for name in custom["custom_files"]:
+        src = CODEX / name
+        if not src.resolve().is_relative_to(CODEX.resolve()) or ".." in Path(name).parts or Path(name).is_absolute():
+            raise ValueError("Invalid path in the GSD custom file list")
+        dest = CODEX / "gsd-user-files-backup" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dest)
+    profile = CODEX / ".gsd-profile"
+    flags = [f"--profile={profile.read_text().strip()}"] if profile.is_file() else []
+    command("npx", "--yes", f"--package=@opengsd/gsd-core@{latest}", "--", "gsd-core",
+            "--codex", "--global", "--config-dir", CODEX, *flags)
+    if custom["custom_files"]:
+        command(*cli, "restore-custom-files", "--config-dir", CODEX, "--apply")
+
+
+def set_release_ref(name, tag):
+    requests = [
+        ("initialize", {"clientInfo": {"name": "skills-updater", "version": "1"}}),
+        ("config/value/write", {"keyPath": f"marketplaces.{name}.ref", "value": tag,
+                                "mergeStrategy": "replace"}),
+    ]
+    with subprocess.Popen(["codex", "app-server", "--listen", "stdio://"], cwd=Path.home(),
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as server:
+        try:
+            for number, (method, params) in enumerate(requests, start=1):
+                print(json.dumps({"id": number, "method": method, "params": params}),
+                      file=server.stdin, flush=True)
+                for line in server.stdout:
+                    reply = json.loads(line)
+                    if reply.get("id") == number:
+                        if "result" not in reply:
+                            raise RuntimeError(f"Codex rejected {method}")
+                        break
+                else:
+                    raise RuntimeError(f"Codex closed before answering {method}")
+        finally:
+            server.terminate()
+
+
+def upgrade_marketplace(name, source):
+    if source["source"].removesuffix(".git") in (
+        f"https://github.com/{SUPERPOWERS}", f"git@github.com:{SUPERPOWERS}", SUPERPOWERS,
+    ):
+        tag = stable_tag(SUPERPOWERS)
+        if tag != source.get("ref"):
+            set_release_ref(name, tag)
+    command("codex", "plugin", "marketplace", "upgrade", name)
+
+
+def update_jobs():
+    state = os.environ.get("XDG_STATE_HOME")
+    lock = (Path(state) / "skills" if state else SHARED.parent) / ".skill-lock.json"
+    tracked = json.loads(lock.read_text())["skills"] if lock.is_file() else {}
+    installed = {p.parent.name: p for p in SHARED.glob("*/SKILL.md")}
+    external = {name: entry for name, entry in tracked.items()
+                if name in installed and not installed[name].parent.is_symlink()
+                and entry["source"] not in ("openai/skills", "openai/plugins")}
+    caveman = sorted(name for name, e in external.items() if e["source"].lower() == CAVEMAN.lower())
+    regular = sorted(external.keys() - caveman)
+    if regular:
+        yield f"Update tracked global skills: {', '.join(regular)}", command, (*SKILLS, "update", "-g", "-y", *regular)
+    if caveman:
+        yield "Update Caveman from its latest stable release", update_caveman, (caveman,)
+    gsd = (CODEX / "gsd-core/VERSION").is_file()
+    untracked = sorted(installed.keys() - tracked.keys())
+    samber = []
+    for name in untracked:
+        skill = installed[name]
+        if (name.startswith("golang-") and not skill.parent.is_symlink()
+                and f"homepage: https://github.com/{SAMBER}" in skill.read_text()):
+            samber.append(name)
+        elif not (gsd and name.startswith("gsd-")):
+            print(f"Local skill (no managed source): {name}")
+    if samber:
+        yield f"Register {len(samber)} installed Samber skills with npx skills", add_skills, (SAMBER, samber)
+    original = CODEX / "skills/gopilot"
+    if (original / "SKILL.md").is_file() and not original.is_symlink():
+        if "gopilot" in installed and tracked.get("gopilot", {}).get("source", "").lower() != GOPILOT:
+            raise ValueError("Another global skill already uses the name gopilot")
+        yield "Register Gopilot with npx skills and back up its standalone copy", adopt_gopilot, ()
+    if gsd:
+        yield "Update GSD using its Codex installer", update_gsd, ()
+    config = CODEX / "config.toml"
+    if config.is_file():
+        with config.open("rb") as file:
+            marketplaces = tomllib.load(file).get("marketplaces", {})
+        for name, source in marketplaces.items():
+            if not name.startswith("openai-") and source.get("source_type") == "git":
+                yield f"Upgrade marketplace {name}", upgrade_marketplace, (name, source)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dry-run", action="store_true", help="list selected updates offline")
+    args = parser.parse_args()
+    if not args.dry_run and CODEX.is_dir():
+        lock_fd = os.open(CODEX, os.O_RDONLY | os.O_DIRECTORY)
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    failed = False
+    for label, action, params in update_jobs():
+        print(label, flush=True)
+        if not args.dry_run:
+            try:
+                action(*params)
+            except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                print(f"{label} failed: {exc}", file=sys.stderr)
+                failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BlockingIOError:
+        sys.exit("Another skills update is running")
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(str(error))
