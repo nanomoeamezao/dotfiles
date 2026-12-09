@@ -1,0 +1,70 @@
+[projects."/home/neo/code/inspector-go"]
+trust_level = "trusted"
+
+[projects."/home/neo/code/scanner"]
+trust_level = "trusted"
+
+[projects."/home/neo/code/scp-reader"]
+trust_level = "trusted"
+
+[projects."/home/neo/code/branch-review"]
+trust_level = "trusted"
+
+[projects."/home/neo/.codex"]
+trust_level = "trusted"
+
+[projects."/home/neo/code/scanner-docsv-2"]
+trust_level = "trusted"
+
+[permissions.scoped.filesystem]
+":minimal" = "read"
+"/home/neo/code" = "write"
+"/home/neo/scripts" = "write"
+"/home/neo/code/scanner" = "write"
+"/home/neo/code/inspector-go" = "write"
+"/home/neo/.codex" = "write"
+"/home/neo/.agents" = "read"
+"/home/neo/.local/share" = "read"
+"/home/neo/.local/bin" = "write"
+"/home/neo/.config/nvm" = "write"
+"/home/neo/.config" = "read"
+"/tmp" = "write"
+"/etc" = "read"
+"/home/neo/.ssh" = "read"
+"/home/neo/.netrc" = "read"
+"/home/neo/.local" = "write"
+
+[mcp_servers.anki]
+url = "http://127.0.0.1:3141/"
+
+[mcp_servers.vnc-controller]
+command = "/home/neo/.config/nvm/versions/node/v24.18.0/bin/node"
+args = ["/home/neo/.local/mcp-vnc/dist/index.js"]
+env_vars = ["VNC_HOST", "VNC_PORT", "VNC_PASSWORD"]
+
+[hooks.state]
+
+
+[hooks.state."/home/neo/.codex/hooks.json:session_start:0:0"]
+trusted_hash = "sha256:9ae5bf0f3df5318156ae656f1e6bb41a747cd1bd27ed9eaa3e2823e6e73dc8f8"
+
+[hooks.state."/home/neo/.codex/hooks.json:session_start:1:0"]
+trusted_hash = "sha256:9d5ce6efa4c6ddce1c64fdd983cc85edc4f71da83ba7a48fe0b5717b8b87f4b1"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:session_start:0:0"]
+trusted_hash = "sha256:defea43402fc8edba23234c694a1117cf80efc2da38968a40a1004cd9d63f725"
+trusted_content_hash = "sha256:12d24a36eb1c52120d98fadd51522b8c18ac21368af4d3d89608200245bf74a1"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:user_prompt_submit:0:0"]
+trusted_hash = "sha256:5aa5ec474e0bb546f207794993b37fdf7507e54a64e09216be164c5b7b42a197"
+trusted_content_hash = "sha256:12d24a36eb1c52120d98fadd51522b8c18ac21368af4d3d89608200245bf74a1"
+
+[hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
+trusted_hash = "sha256:5b2c1dfa8c7ecc5e8881c8e69479f65d46ed727e0bc5b8e7b4553cee9e5c3daf"
+trusted_content_hash = "sha256:12d24a36eb1c52120d98fadd51522b8c18ac21368af4d3d89608200245bf74a1"
+
+[tui]
+screen_reader_detection_done = true
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
