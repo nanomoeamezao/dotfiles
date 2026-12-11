@@ -28,6 +28,9 @@ trust_level = "trusted"
 [projects."/home/neozumm/code/cel_vulnerability_detection"]
 trust_level = "trusted"
 
+[projects."/home/neozumm/code/scanner-audit-rules"]
+trust_level = "trusted"
+
 [permissions.scoped.filesystem]
 ":minimal" = "read"
 "/home/neozumm/code" = "write"
@@ -85,13 +88,20 @@ trusted_hash = "sha256:587ce40cc1976363822873bbac041aff4466423977207a5867644b0c0
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:session_start:0:0"]
 trusted_hash = "sha256:daf379e76869a7d247bb3242b5bff22323f3e5ef50562367ec4927f2c53ad0c3"
-trusted_content_hash = "sha256:2e0d074b5c53d3658134c6f62bf9ab9176c8660f0229e863f492c3d978886818"
+trusted_content_hash = "sha256:578fcca4437a7094d19772036d9eff5a2c2a5134e9d6368d58c4cfc0d54837be"
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:user_prompt_submit:0:0"]
 trusted_hash = "sha256:42baa92dc2217962e020809202d3b220109ae2b8054aca82134e99ca8e79e0c3"
-trusted_content_hash = "sha256:2e0d074b5c53d3658134c6f62bf9ab9176c8660f0229e863f492c3d978886818"
+trusted_content_hash = "sha256:578fcca4437a7094d19772036d9eff5a2c2a5134e9d6368d58c4cfc0d54837be"
 
 [hooks.state."ponytail@ponytail:hooks/claude-codex-hooks.json:subagent_start:0:0"]
 trusted_hash = "sha256:5bb9f1539103753f3ef32a26f36584f18ff49107f529fc3ea4a8f24e17f2686e"
-trusted_content_hash = "sha256:2e0d074b5c53d3658134c6f62bf9ab9176c8660f0229e863f492c3d978886818"
+trusted_content_hash = "sha256:578fcca4437a7094d19772036d9eff5a2c2a5134e9d6368d58c4cfc0d54837be"
+
+[tui]
+screen_reader_detection_done = true
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
+
 
