@@ -237,10 +237,26 @@ if ($existingText -cne $playlistText) {
     }
 }
 
+$addedPaths = @()
+if ($status -eq 'Updated') {
+    $previousPaths = [Collections.Generic.HashSet[string]]::new(
+        [string[]] ($existingText -split '\r?\n'),
+        [StringComparer]::OrdinalIgnoreCase
+    )
+    $addedPaths = @(
+        foreach ($video in $videos) {
+            if (-not $previousPaths.Contains($video.FullName)) {
+                $video.FullName
+            }
+        }
+    )
+}
+
 [pscustomobject] @{
     Status = $status
     Playlist = $OutputFile
     Videos = $videos.Count
+    AddedPaths = $addedPaths
     ExcludedEntries = $excludedPaths.Count
     MissingDirectories = $missingDirectoryCount
 }
