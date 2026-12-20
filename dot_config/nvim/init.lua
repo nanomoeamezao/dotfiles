@@ -30,4 +30,8 @@ require "nvchad.autocmds"
 vim.schedule(function()
   require "mappings"
 end)
--- require "marks"
+vim.api.nvim_create_user_command("CodexDiff", function()
+  local source = "~/.local/share/chezmoi/.chezmoitemplates/codex/" .. vim.fn.hostname() .. ".toml"
+  require("vimoi.api").diff_files(vim.fn.expand(source), vim.fn.expand "~/.codex/config.toml")
+end, {})
+require "marks"

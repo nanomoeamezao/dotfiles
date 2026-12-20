@@ -67,7 +67,6 @@ return {
     "folke/lazydev.nvim",
     ft = "lua", -- only load on lua files
     opts = {
-      runtime = "LuaJIT",
       library = {
         -- See the configuration section for more details
         -- Load luvit types when the `vim.uv` word is found
@@ -288,14 +287,6 @@ return {
       }
     end,
   },
-  -- {
-  --   "ibhagwan/smartyank.nvim",
-  --   config = function()
-  --     require("smartyank").setup()
-  --   end,
-  --   lazy = false,
-  --   enabled = false,
-  -- },
   {
     "nvim-neotest/neotest",
     dependencies = {
@@ -447,10 +438,6 @@ return {
   },
   {
     "unblevable/quick-scope",
-    lazy = false,
-  },
-  {
-    "ibhagwan/smartyank.nvim",
     lazy = false,
   },
   { "dirichy/vimoi.nvim", lazy = false, opts = {} },

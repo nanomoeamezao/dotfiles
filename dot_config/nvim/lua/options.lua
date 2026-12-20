@@ -1,6 +1,6 @@
 require "nvchad.options"
 
-local opt = vim.opt
+local opt = vim.o
 local g = vim.g
 
 opt.timeoutlen = 400
@@ -26,6 +26,17 @@ vim.cmd "set diffopt+=linematch:50"
 require("vim._core.ui2").enable {}
 opt.langmap =
   "ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGHIJKLMNOPQRSTUVWXYZ,фисвуапршолдьтщзйкыегмцчня;abcdefghijklmnopqrstuvwxyz"
--- vim.api.nvim_set_hl(0, "CmpItemKindCopilot", { fg = "#6CC644" })
--- o.cursorlineopt ='both' -- to enable cursorline!
 require "branch_review"
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("ClipboardYank", { clear = true }),
+  callback = function()
+    local event = vim.v.event
+    if event.operator == "y" then
+      vim.hl.hl_op { timeout = 2000 }
+      if event.regname ~= "+" then
+        vim.fn.setreg("+", event.regcontents, event.regtype)
+      end
+    end
+  end,
+})

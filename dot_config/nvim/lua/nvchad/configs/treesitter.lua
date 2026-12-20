@@ -14,6 +14,7 @@ return {
     "go",
     "gomod",
     "gosum",
+    "gotmpl",
     "javascript",
     "typescript",
     "json",
