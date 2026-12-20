@@ -453,4 +453,5 @@ return {
     "ibhagwan/smartyank.nvim",
     lazy = false,
   },
+  { "dirichy/vimoi.nvim", lazy = false, opts = {} },
 }
